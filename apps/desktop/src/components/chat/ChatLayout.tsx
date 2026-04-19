@@ -1,38 +1,30 @@
-import React from 'react';
-import { useChatStore } from '@/stores/chatStore';
-import { MessageList } from './MessageList';
-import { Composer } from './Composer';
+import React from "react"
+import { useChatStore } from "@/stores/chatStore"
+
+import { EmptyState } from "@/components/common/EmptyState"
+
+import { Composer } from "./Composer"
+import { MessageList } from "./MessageList"
 
 export function ChatLayout() {
-  const { currentSessionId, sessions, createSession } = useChatStore();
-
-  // Create a session if none exists
-  React.useEffect(() => {
-    // Only add a session if we truly have no sessions and we are ready to interact
-    // Checking sessions.length to avoid infinite loops if createSession doesn't persist immediately or something
-    if (sessions.length === 0) {
-      createSession();
-    }
-  }, [sessions.length, createSession]);
-
-  const currentSession = sessions.find(s => s.id === currentSessionId);
+  const { currentSessionId, sessions } = useChatStore()
+  const currentSession = sessions.find((s) => s.id === currentSessionId) ?? null
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden relative bg-background/50">
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-background/50">
+      <div className="relative flex flex-1 flex-col overflow-hidden">
         {currentSession ? (
-          <>
-            <div className="flex-1 overflow-hidden relative flex flex-col">
-              <MessageList session={currentSession} />
-            </div>
-            <div className="pt-2">
-              <Composer />
-            </div>
-          </>
+          <MessageList session={currentSession} />
         ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground flex-col gap-2">
-            <p>选择或创建一个对话以开始</p>
-          </div>
+          <EmptyState
+            title="开始新的对话"
+            description="输入消息，Igent 将为你创建新的会话。"
+          />
         )}
+      </div>
+      <div className="pt-2">
+        <Composer />
+      </div>
     </div>
-  );
+  )
 }

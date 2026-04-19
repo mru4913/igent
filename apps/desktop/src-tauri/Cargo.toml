@@ -1,8 +1,8 @@
 [package]
-name = "tauri-ui"
+name = "igent"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "Igent - AI Agent Desktop Companion"
+authors = ["Igent"]
 license = "MIT"
 repository = ""
 edition = "2021"
@@ -10,17 +10,53 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [build-dependencies]
-tauri-build = { version = "2.0.0-beta.11", features = [] }
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2.0.0-beta.14", features = ["macos-private-api"] }
+tauri = { version = "2", features = ["macos-private-api", "tray-icon"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+dirs = "6"
+# crates.io 上尚无 stable；与 tauri 2.x 配套使用
 tauri-plugin-app = "2.0.0-alpha.2"
-tauri-plugin-os = "2.0.0-beta.3"
-tauri-plugin-shell = "2.0.0-beta.3"
+tauri-plugin-os = "2"
+tauri-plugin-shell = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-dialog = "2"
+
+# Phase A/B 依赖 (already cached locally)
+tokio = { version = "1", features = ["full"] }
+thiserror = "1"
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+
+# Phase A/B 依赖 (require network download)
+reqwest = { version = "0.12", features = ["json", "stream"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+tracing-appender = "0.2"
+futures-util = "0.3"
+async-trait = "0.1"
+tokio-util = { version = "0.7", features = ["rt"] }
+
+# v0.2: tools + context compression + error classification
+rand = "0.8"
+walkdir = "2"
+glob = "0.3"
+strip-ansi-escapes = "0.2"
+regex = "1"
+
+# v0.2: web_extract (HTML parsing)
+scraper = "0.22"
+
+# v0.3: web_search URL decoding, cron expressions, MCP JSON-RPC
+urlencoding = "2"
+cron = "0.13"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
 
 [features]
 # by default Tauri runs in production mode

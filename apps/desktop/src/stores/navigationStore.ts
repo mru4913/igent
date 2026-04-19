@@ -1,6 +1,6 @@
-import { create } from 'zustand'
+import { create } from "zustand"
 
-export type PageType = 'chat' | 'tasks' | 'memory' | 'assets' | 'settings'
+export type PageType = "chat" | "tasks" | "assets" | "plugins" | "settings"
 
 interface NavigationState {
   currentPage: PageType
@@ -8,6 +8,6 @@ interface NavigationState {
 }
 
 export const useNavigationStore = create<NavigationState>((set) => ({
-  currentPage: 'chat',
+  currentPage: "chat",
   setCurrentPage: (page) => set({ currentPage: page }),
 }))

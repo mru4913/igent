@@ -1,32 +1,40 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { cn } from '@/lib/utils';
+import React, { useEffect, useRef } from "react"
+import { open } from "@tauri-apps/plugin-dialog"
+import { useChatStore } from "@/stores/chatStore"
 import {
   ArrowUp,
-  Paperclip,
-  Loader2,
+  ChevronDown,
   Eraser,
-  CirclePlus,
-  Globe,
-  AtSign,
-  Zap,
-  Brush,
-  Maximize,
-  RotateCcw,
-  Languages
-} from 'lucide-react';
-import { useChatStore } from '@/stores/chatStore';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+  MessageSquareDiff,
+  Paperclip,
+  Square,
+} from "lucide-react"
 
-interface ToolbarButtonProps {
-  icon: React.ElementType;
-  label: string;
-  onClick?: () => void;
-  isActive?: boolean;
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+
+function dirDisplayName(fullPath: string): string {
+  if (!fullPath) return "Home"
+  const parts = fullPath.replace(/[/\\]+$/, "").split(/[/\\]/)
+  const last = parts[parts.length - 1]
+  if (last === "~" || !last) return "Home"
+  return last
 }
 
-function ToolbarButton({ icon: Icon, label, onClick, isActive }: ToolbarButtonProps) {
+interface ToolbarButtonProps {
+  icon: React.ElementType
+  label: string
+  onClick?: () => void
+}
+
+function ToolbarButton({ icon: Icon, label, onClick }: ToolbarButtonProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -34,98 +42,156 @@ function ToolbarButton({ icon: Icon, label, onClick, isActive }: ToolbarButtonPr
           variant="ghost"
           size="icon"
           onClick={onClick}
-          className={cn(
-            "h-8 w-8 rounded-full text-muted-foreground/70 transition-all duration-200 ease-in-out hover:bg-black/5 dark:hover:bg-white/5 hover:text-foreground",
-            isActive && "bg-black/5 dark:bg-white/10 text-primary"
-          )}
+          className="h-7 w-7 rounded-lg text-muted-foreground/50 transition-colors hover:bg-accent hover:text-accent-foreground"
         >
-          <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+          <Icon className="h-3.5 w-3.5" strokeWidth={2} />
         </Button>
       </TooltipTrigger>
-      <TooltipContent side="top" className="text-xs">{label}</TooltipContent>
+      <TooltipContent side="top" className="text-xs">
+        {label}
+      </TooltipContent>
     </Tooltip>
-  );
+  )
 }
 
 export function Composer() {
-  const { sendMessage, currentSessionId, isLoading, input, setInput } = useChatStore();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const {
+    sendMessage,
+    stopChat,
+    isLoading,
+    input,
+    setInput,
+    newTopic,
+    workingDirectory,
+    setWorkingDirectory,
+  } = useChatStore()
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
 
-  // Auto-resize textarea
   useEffect(() => {
     if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
+      textareaRef.current.style.height = "auto"
+      textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`
     }
-  }, [input]);
+  }, [input])
 
   const handleSubmit = async () => {
-    if (!input.trim() || !currentSessionId || isLoading) return;
-
-    const userMessageContent = input;
-    setInput('');
-    if (textareaRef.current) textareaRef.current.style.height = 'auto';
-
-    await sendMessage(userMessageContent);
-  };
+    if (!input.trim() || isLoading) return
+    const userMessageContent = input
+    setInput("")
+    if (textareaRef.current) textareaRef.current.style.height = "auto"
+    await sendMessage(userMessageContent)
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSubmit();
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault()
+      handleSubmit()
     }
-  };
+  }
 
   const handleClear = () => {
-    setInput('');
-    if (textareaRef.current) {
-      textareaRef.current.focus();
+    setInput("")
+    textareaRef.current?.focus()
+  }
+
+  const handlePickDirectory = async () => {
+    const selected = await open({
+      directory: true,
+      multiple: false,
+      title: "选择工作目录",
+      defaultPath: workingDirectory || undefined,
+    })
+    if (typeof selected === "string") {
+      setWorkingDirectory(selected)
     }
-  };
+  }
+
+  const displayName = dirDisplayName(workingDirectory)
 
   return (
-    <div className="max-w-3xl mx-auto w-full px-4 mb-2">
-      <div className="relative flex flex-col rounded-[17px] border-[0.5px] border-border/40 bg-background/80 backdrop-blur-xl shadow-sm transition-[border-color,box-shadow] duration-200 focus-within:border-primary/20 focus-within:shadow-md focus-within:bg-background/90">
+    <div className="mx-auto mb-2 w-full max-w-3xl px-4">
+      {/* CWD selector row — above input box, Cursor-style */}
+      <div className="mb-1.5 flex items-center px-1">
+        <TooltipProvider delayDuration={300}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={handlePickDirectory}
+                className="flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground/70 transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                <span className="max-w-[200px] truncate">{displayName}</span>
+                <ChevronDown className="h-3 w-3 shrink-0 opacity-60" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="text-xs">
+              {workingDirectory || "点击选择工作目录"}
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+
+      <div className="relative flex flex-col rounded-2xl border border-border/50 dark:border-border/60 bg-background/80 dark:bg-muted/30 shadow-sm backdrop-blur-xl transition-[border-color,box-shadow] duration-200 focus-within:border-primary/20 focus-within:bg-background/90 dark:focus-within:bg-muted/40 focus-within:shadow-md">
         <Textarea
           ref={textareaRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="输入消息..."
-          className="min-h-[44px] w-full resize-none border-0 bg-transparent px-4 py-3.5 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 rounded-t-[17px] max-h-[300px] text-base placeholder:text-muted-foreground/50"
+          className="max-h-[300px] min-h-[40px] w-full resize-none rounded-t-2xl border-0 bg-transparent px-4 py-3 text-sm shadow-none outline-none placeholder:text-muted-foreground/50 focus-visible:ring-0 focus-visible:ring-offset-0"
           rows={1}
           disabled={isLoading}
         />
 
-        <div className="flex items-center justify-between px-2 pb-2">
-          <div className="flex items-center gap-0.5">
-            <TooltipProvider delayDuration={300}>
+        <div className="flex items-center justify-end px-2 pb-1.5">
+          <TooltipProvider delayDuration={300}>
+            <div className="flex items-center gap-0.5">
+              <ToolbarButton
+                icon={MessageSquareDiff}
+                label="新话题"
+                onClick={newTopic}
+              />
+              <ToolbarButton
+                icon={Eraser}
+                label="清空"
+                onClick={handleClear}
+              />
               <ToolbarButton icon={Paperclip} label="附件" />
-              <ToolbarButton icon={Eraser} label="清空" onClick={handleClear} />
-            </TooltipProvider>
-          </div>
 
-          <div className="flex items-center gap-2">
-            <Button
-              size="icon"
-              onClick={handleSubmit}
-              disabled={!input.trim() || isLoading}
-              className={cn(
-                "h-8 w-8 shrink-0 rounded-full transition-all duration-200 ease-in-out",
-                input.trim()
-                  ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 hover:scale-105 active:scale-95"
-                  : "bg-muted text-muted-foreground/40 cursor-not-allowed"
-              )}
-            >
-              {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-5 w-5" strokeWidth={2.5} />}
-              <span className="sr-only">发送</span>
-            </Button>
-          </div>
+              <div className="ml-1">
+                {isLoading ? (
+                  <Button
+                    size="icon"
+                    onClick={stopChat}
+                    className="h-7 w-7 shrink-0 rounded-lg bg-muted text-muted-foreground shadow-sm transition-all duration-200 ease-in-out hover:scale-105 hover:bg-muted/80 active:scale-95"
+                  >
+                    <Square className="h-3 w-3" />
+                    <span className="sr-only">停止</span>
+                  </Button>
+                ) : (
+                  <Button
+                    size="icon"
+                    onClick={handleSubmit}
+                    disabled={!input.trim()}
+                    className={cn(
+                      "h-7 w-7 shrink-0 rounded-lg transition-all duration-200 ease-in-out",
+                      input.trim()
+                        ? "bg-primary text-primary-foreground shadow-sm hover:scale-105 hover:bg-primary/90 active:scale-95"
+                        : "cursor-not-allowed bg-muted text-muted-foreground/40"
+                    )}
+                  >
+                    <ArrowUp className="h-4 w-4" strokeWidth={2.5} />
+                    <span className="sr-only">发送</span>
+                  </Button>
+                )}
+              </div>
+            </div>
+          </TooltipProvider>
         </div>
       </div>
-      <div className="text-center text-[9px] text-muted-foreground/30 mt-2 font-medium tracking-wide">
+      <div className="mt-1.5 text-center text-[10px] tracking-wide text-muted-foreground/25">
         AI 可能会犯错。请核对重要信息。
       </div>
     </div>
-  );
+  )
 }

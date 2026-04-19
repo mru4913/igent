@@ -1,10 +1,11 @@
-import { Sidebar } from "./Sidebar"
-import { useNavigationStore } from "@/stores/navigationStore"
-import ChatPage from "@/pages/ChatPage"
-import TasksPage from "@/pages/TasksPage"
-import MemoryPage from "@/pages/MemoryPage"
-import SettingsPage from "@/pages/SettingsPage"
 import AssetsPage from "@/pages/AssetsPage"
+import ChatPage from "@/pages/ChatPage"
+import PluginsPage from "@/pages/PluginsPage"
+import SettingsPage from "@/pages/SettingsPage"
+import TasksPage from "@/pages/TasksPage"
+import { useNavigationStore } from "@/stores/navigationStore"
+
+import { NavBar } from "./NavBar"
 
 export function AppLayout() {
   const { currentPage } = useNavigationStore()
@@ -15,10 +16,10 @@ export function AppLayout() {
         return <ChatPage />
       case "tasks":
         return <TasksPage />
-      case "memory":
-        return <MemoryPage />
       case "assets":
         return <AssetsPage />
+      case "plugins":
+        return <PluginsPage />
       case "settings":
         return <SettingsPage />
       default:
@@ -28,10 +29,8 @@ export function AppLayout() {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background">
-      <Sidebar />
-      <main className="flex-1 overflow-hidden">
-        {renderPage()}
-      </main>
+      <NavBar />
+      <main className="flex-1 overflow-hidden">{renderPage()}</main>
     </div>
   )
 }

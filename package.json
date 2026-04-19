@@ -1,0 +1,8 @@
+{
+  "name": "igent",
+  "private": true,
+  "scripts": {
+    "tauri:dev": "npm --prefix apps/desktop run tauri -- dev",
+    "tauri:build": "npm --prefix apps/desktop run tauri -- build"
+  }
+}

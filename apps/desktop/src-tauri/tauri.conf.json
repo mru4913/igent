@@ -1,7 +1,7 @@
 {
-  "productName": "tauri-ui",
-  "version": "0.0.0",
-  "identifier": "com.yourname.dev",
+  "productName": "Igent",
+  "version": "0.1.0",
+  "identifier": "ai.igent.desktop",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "beforeBuildCommand": "pnpm build",
@@ -16,7 +16,7 @@
       {
         "label": "main",
         "fullscreen": false,
-        "title": "tauri-ui-demo",
+        "title": "Igent",
         "center": true,
         "resizable": true,
         "decorations": true,
@@ -55,7 +55,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "longDescription": "",
+    "longDescription": "Igent - Your AI Agent Desktop Companion",
     "macOS": {
       "entitlements": null,
       "exceptionDomain": "",
@@ -64,7 +64,7 @@
       "signingIdentity": null
     },
     "resources": [],
-    "shortDescription": "",
+    "shortDescription": "Igent AI Agent",
     "targets": "all",
     "windows": {
       "certificateThumbprint": null,
