@@ -74,8 +74,7 @@ pub fn settings_schema() -> Value {
         "groups": [
             { "id": "general",   "title": "通用",    "description": "通用偏好与外观", "order": 0 },
             { "id": "llm",       "title": "模型",    "description": "模型与 API 配置", "order": 1 },
-            { "id": "agent",     "title": "智能体",  "description": "智能体行为参数",  "order": 2 },
-            { "id": "mcp",       "title": "MCP 插件", "description": "MCP 服务器与外部工具集成", "order": 3 }
+            { "id": "agent",     "title": "智能体",  "description": "智能体行为参数",  "order": 2 }
         ],
         "items": [
             {
@@ -158,11 +157,11 @@ pub fn settings_schema() -> Value {
                 "type": "number",
                 "title": "最大迭代次数",
                 "description": "思考→行动→观察 循环的最大迭代次数",
-                "default": 30,
+                "default": 199,
                 "group": "agent",
                 "order": 1,
                 "min": 1,
-                "max": 100
+                "max": 200
             },
             {
                 "key": "agent.contextWindowMessages",
@@ -180,7 +179,7 @@ pub fn settings_schema() -> Value {
                 "type": "number",
                 "title": "流式超时",
                 "description": "流式输出无数据超时时间（秒）",
-                "default": 90,
+                "default": 300,
                 "group": "agent",
                 "order": 3,
                 "min": 10,

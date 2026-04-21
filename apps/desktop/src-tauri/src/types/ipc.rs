@@ -230,7 +230,7 @@ impl Default for AgentSettings {
 }
 
 fn default_max_iterations() -> u32 {
-    20
+    199
 }
 
 fn default_context_window_messages() -> usize {
@@ -238,7 +238,7 @@ fn default_context_window_messages() -> usize {
 }
 
 fn default_stream_stall_timeout_secs() -> u64 {
-    90
+    300
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]

@@ -196,18 +196,36 @@ pub fn cron_occurrences_for_job(
         .map_err(|e| format!("Invalid until timestamp: {e}"))?
         .with_timezone(&Utc);
     let from = Utc::now();
+    // Respect the repeat limit: never project more than the remaining runs
+    // so the calendar doesn't paint endless occurrences for limited jobs.
+    let remaining_cap: Option<usize> = job.repeat.times.map(|t| {
+        (t as i64 - job.repeat.completed as i64).max(0) as usize
+    });
+    let raw_limit = limit.unwrap_or(64).min(500);
+    let effective_limit = match remaining_cap {
+        Some(cap) => raw_limit.min(cap),
+        None => raw_limit,
+    };
+
     let mut occurrences = Vec::new();
+    if effective_limit == 0 {
+        return Ok(OccurrencesResponse { occurrences });
+    }
     if let Some(next) = job.next_run_at {
         if next >= from && next <= until {
             occurrences.push(next);
         }
     }
     let base = job.next_run_at.unwrap_or(from);
-    occurrences.extend(CronJob::upcoming_occurrences(
-        &job.schedule,
-        base,
-        until,
-        limit.unwrap_or(64).min(500),
-    ));
+    let remaining_slots = effective_limit.saturating_sub(occurrences.len());
+    if remaining_slots > 0 {
+        occurrences.extend(CronJob::upcoming_occurrences(
+            &job.schedule,
+            base,
+            until,
+            remaining_slots,
+        ));
+    }
+    occurrences.truncate(effective_limit);
     Ok(OccurrencesResponse { occurrences })
 }
