@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { open } from "@tauri-apps/plugin-dialog"
 import { useSettingsStore, type SchemaItem } from "@/stores/settingsStore"
 import { useChatStore } from "@/stores/chatStore"
@@ -57,21 +58,7 @@ function renderControl(
       )
 
     case "number":
-      return (
-        <Input
-          type="number"
-          placeholder={item.placeholder}
-          value={value != null ? String(value) : ""}
-          min={item.min}
-          max={item.max}
-          step={item.step}
-          onChange={(e) => {
-            const num = parseFloat(e.target.value)
-            onChange(Number.isNaN(num) ? item.default : num)
-          }}
-          className="h-8 w-32 text-xs"
-        />
-      )
+      return <NumberInput item={item} value={value} onChange={onChange} />
 
     case "boolean":
       return (
@@ -111,6 +98,76 @@ function renderControl(
     default:
       return null
   }
+}
+
+function NumberInput({
+  item,
+  value,
+  onChange,
+}: {
+  item: SchemaItem
+  value: unknown
+  onChange: (v: unknown) => void
+}) {
+  const [draft, setDraft] = useState(() =>
+    value != null && !Number.isNaN(Number(value)) ? String(value) : ""
+  )
+
+  useEffect(() => {
+    const next =
+      value != null && !Number.isNaN(Number(value)) ? String(value) : ""
+    setDraft((prev) => {
+      if (prev === next) return prev
+      const prevNum = parseFloat(prev)
+      if (!Number.isNaN(prevNum) && prevNum === Number(next)) return prev
+      return next
+    })
+  }, [value])
+
+  const commit = (raw: string) => {
+    const trimmed = raw.trim()
+    if (trimmed === "") {
+      const fallback =
+        typeof item.min === "number" ? item.min : (item.default as number)
+      onChange(fallback)
+      setDraft(String(fallback))
+      return
+    }
+    const num = parseFloat(trimmed)
+    if (Number.isNaN(num)) {
+      setDraft(value != null ? String(value) : "")
+      return
+    }
+    const clamped = Math.min(
+      Math.max(num, item.min ?? -Infinity),
+      item.max ?? Infinity
+    )
+    onChange(clamped)
+    setDraft(String(clamped))
+  }
+
+  return (
+    <Input
+      type="number"
+      inputMode="decimal"
+      placeholder={item.placeholder}
+      value={draft}
+      min={item.min}
+      max={item.max}
+      step={item.step}
+      onChange={(e) => {
+        const raw = e.target.value
+        setDraft(raw)
+        if (raw.trim() === "") return
+        const num = parseFloat(raw)
+        if (!Number.isNaN(num)) {
+          onChange(num)
+        }
+      }}
+      onBlur={(e) => commit(e.target.value)}
+      className="h-8 w-32 text-xs"
+    />
+  )
 }
 
 function DirectoryPicker({
