@@ -1,6 +1,8 @@
+import { PageType, useNavigationStore } from "@/stores/navigationStore"
 import {
   CreditCard,
   Folder,
+  ListTodo,
   LogOut,
   MessageSquare,
   Moon,
@@ -8,11 +10,9 @@ import {
   Settings,
   Sun,
   User,
-  ListTodo,
 } from "lucide-react"
 import { useTheme } from "next-themes"
 
-import { PageType, useNavigationStore } from "@/stores/navigationStore"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -172,14 +172,9 @@ export function NavBar() {
   const { currentPage, setCurrentPage } = useNavigationStore()
 
   return (
-    <div className="flex h-full w-[50px] min-w-[50px] flex-col items-center border-r bg-background py-2">
-      {/* 1. 用户头像 — 最顶部 */}
-      <div className="mb-4 mt-1">
-        <UserNav />
-      </div>
-
-      {/* 2. 主导航项 */}
-      <nav className="flex flex-col items-center gap-1.5">
+    <div className="flex h-full w-[50px] min-w-[50px] flex-col items-center py-2">
+      {/* 1. 主导航项 */}
+      <nav className="mt-2 flex flex-col items-center gap-1.5">
         {mainNavItems.map((item) => (
           <NavItem
             key={item.page}
@@ -191,12 +186,13 @@ export function NavBar() {
         ))}
       </nav>
 
-      {/* 3. 弹性空隙 */}
+      {/* 2. 弹性空隙 */}
       <div className="flex-1" />
 
-      {/* 4. 底部：主题切换 */}
-      <div className="flex flex-col items-center gap-1.5 pb-2">
+      {/* 3. 底部：主题切换 + 用户头像 */}
+      <div className="flex flex-col items-center gap-2 pb-2">
         <ThemeToggle />
+        <UserNav />
       </div>
     </div>
   )
