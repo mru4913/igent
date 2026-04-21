@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useTasksStore } from "@/stores/tasksStore"
 import {
   addMonths,
+  addYears,
   endOfMonth,
   endOfWeek,
   format,
@@ -15,6 +16,8 @@ import {
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   Repeat,
   Timer,
 } from "lucide-react"
@@ -119,36 +122,72 @@ export function TasksCalendarView({
   return (
     <div className="flex h-full flex-col gap-3">
       <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold">
-            {format(cursor, "yyyy 年 M 月")}
-          </h3>
-        </div>
+        <h3 className="text-sm font-semibold">
+          {format(cursor, "yyyy 年 M 月")}
+        </h3>
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 rounded-full"
-            onClick={() => setCursor((c) => addMonths(c, -1))}
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 rounded-full px-3 text-xs"
-            onClick={() => setCursor(startOfDay(new Date()))}
-          >
-            今天
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 rounded-full"
-            onClick={() => setCursor((c) => addMonths(c, 1))}
-          >
-            <ChevronRight className="h-3.5 w-3.5" />
-          </Button>
+          <TooltipProvider delayDuration={200}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-full"
+                  onClick={() => setCursor((c) => addYears(c, -1))}
+                >
+                  <ChevronsLeft className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-[11px]">上一年</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-full"
+                  onClick={() => setCursor((c) => addMonths(c, -1))}
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-[11px]">上一月</TooltipContent>
+            </Tooltip>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 rounded-full px-3 text-xs"
+              onClick={() => setCursor(startOfDay(new Date()))}
+            >
+              今天
+            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-full"
+                  onClick={() => setCursor((c) => addMonths(c, 1))}
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-[11px]">下一月</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 rounded-full"
+                  onClick={() => setCursor((c) => addYears(c, 1))}
+                >
+                  <ChevronsRight className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-[11px]">下一年</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       </div>
 
