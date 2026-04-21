@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { open, save } from "@tauri-apps/plugin-dialog"
 import { copyFile } from "@tauri-apps/plugin-fs"
 import { format } from "date-fns"
@@ -10,18 +10,13 @@ import {
   FileText,
   Film,
   FolderOpen,
-  Grid as GridIcon,
-  List as ListIcon,
   MoreVertical,
   Music,
   Plus,
-  Search,
   Trash2,
-  Upload,
   X,
 } from "lucide-react"
 
-import { cn } from "../../lib/utils"
 import {
   getAssetUrl,
   openAsset,
@@ -57,17 +52,15 @@ import {
 } from "../ui/dropdown-menu"
 import { Input } from "../ui/input"
 
-export function AssetList() {
+export function AssetList({ viewMode }: { viewMode: "grid" | "list" }) {
   const {
     assets,
     searchQuery,
     selectedType,
-    setSearchQuery,
     importFiles,
     deleteAsset,
     renameAsset,
   } = useAssetStore()
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null)
   const [previewAsset, setPreviewAsset] = useState<Asset | null>(null)
   const [deleteConfirmation, setDeleteConfirmation] = useState<Asset | null>(
@@ -216,56 +209,6 @@ export function AssetList() {
 
   return (
     <div className="flex h-full flex-1 flex-col overflow-hidden bg-background">
-      {/* Header */}
-      <header className="z-10 flex h-10 shrink-0 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="relative max-w-sm flex-1">
-          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="搜索资产..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-8 border-none bg-muted/50 pl-8 text-xs focus-visible:ring-1"
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg bg-muted/50 p-0.5">
-            <Button
-              variant="ghost"
-              size="icon"
-              className={cn(
-                "h-6 w-6 rounded-md",
-                viewMode === "grid" && "bg-background shadow-sm"
-              )}
-              onClick={() => setViewMode("grid")}
-            >
-              <GridIcon className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              className={cn(
-                "h-6 w-6 rounded-md",
-                viewMode === "list" && "bg-background shadow-sm"
-              )}
-              onClick={() => setViewMode("list")}
-            >
-              <ListIcon className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-
-          <Button
-            size="sm"
-            onClick={handleImport}
-            className="h-8 gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-200 ease-in-out"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            导入
-          </Button>
-        </div>
-      </header>
-
-      {/* Content */}
       <div className="flex-1 overflow-auto p-4">
         {filteredAssets.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-muted-foreground">

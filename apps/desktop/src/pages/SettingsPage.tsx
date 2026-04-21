@@ -10,7 +10,6 @@ import {
   AlertTriangle,
   Bot,
   BrainCircuit,
-  FileJson,
   Loader2,
   Search,
   Settings2,
@@ -18,6 +17,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useTopBar } from "@/hooks/useTopBar"
 import { SettingsItem } from "@/components/settings/SettingsItem"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -47,7 +47,7 @@ interface ResetPreview {
 }
 
 export default function SettingsPage() {
-  const { schema, openSettingsFile } = useSettingsStore()
+  const { schema } = useSettingsStore()
   const [search, setSearch] = useState("")
   const [activeGroup, setActiveGroup] = useState<string | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -96,6 +96,23 @@ export default function SettingsPage() {
     el?.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
+  const topBarActions = useMemo(
+    () => (
+      <div className="relative">
+        <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder="搜索设置..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="h-8 w-64 rounded-full border-none bg-muted/50 pl-8 text-xs focus-visible:ring-1"
+        />
+      </div>
+    ),
+    [search]
+  )
+
+  useTopBar({ title: "设置", actions: topBarActions })
+
   if (!schema) {
     return (
       <div className="flex h-full items-center justify-center text-muted-foreground">
@@ -108,10 +125,7 @@ export default function SettingsPage() {
     <div className="flex h-full w-full overflow-hidden bg-background">
       {/* Sidebar */}
       <div className="flex h-full w-44 shrink-0 flex-col border-r bg-background">
-        <div className="p-4 pb-3">
-          <h2 className="px-1 text-sm font-semibold text-foreground">设置</h2>
-        </div>
-        <ScrollArea className="w-full flex-1">
+        <ScrollArea className="w-full flex-1 pt-3">
           <div className="flex flex-col gap-0.5 px-2 pb-2">
             {groups.map((group) => {
               const hasItems = itemsByGroup.has(group.id)
@@ -134,7 +148,6 @@ export default function SettingsPage() {
               )
             })}
 
-            {/* Danger Zone sidebar item */}
             {!search && (
               <>
                 <div className="my-2 border-t border-border/40" />
@@ -158,27 +171,6 @@ export default function SettingsPage() {
 
       {/* Content */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="z-10 flex h-10 shrink-0 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="relative max-w-sm flex-1">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="搜索设置..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="h-8 border-none bg-muted/50 pl-8 text-xs focus-visible:ring-1"
-            />
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={openSettingsFile}
-            title="打开 settings.json"
-            className="h-8 w-8 shrink-0"
-          >
-            <FileJson className="h-4 w-4" />
-          </Button>
-        </header>
-
         <ScrollArea className="flex-1">
           <div ref={contentRef} className="mx-auto max-w-2xl px-6 py-6">
             {groups.map((group) => {
@@ -194,7 +186,6 @@ export default function SettingsPage() {
               </div>
             )}
 
-            {/* Danger Zone */}
             {!search && <DangerZoneSection />}
           </div>
         </ScrollArea>

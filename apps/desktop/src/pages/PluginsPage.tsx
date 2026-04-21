@@ -1,8 +1,14 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react"
+import { useSettingsStore } from "@/stores/settingsStore"
 import { invoke } from "@tauri-apps/api/core"
 import {
   Loader2,
-  Plus,
   Power,
   PowerOff,
   Puzzle,
@@ -12,14 +18,15 @@ import {
   Trash2,
 } from "lucide-react"
 
-import { Input } from "@/components/ui/input"
+import { useTopBar } from "@/hooks/useTopBar"
+import { ViewToggle, type ViewMode } from "@/components/common/ViewToggle"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import {
   PluginsSidebar,
   type PluginFilter,
 } from "@/components/plugins/PluginsSidebar"
-import { Badge } from "@/components/ui/badge"
-import { useSettingsStore } from "@/stores/settingsStore"
 
 interface McpServer {
   name: string
@@ -30,11 +37,14 @@ interface McpServer {
 }
 
 export default function PluginsPage() {
-  const [filter, setFilter] = useState<PluginFilter>("all")
+  const [filter, setFilter] = useState<PluginFilter>("mcp")
   const [search, setSearch] = useState("")
+  const [viewMode, setViewMode] = useState<ViewMode>("grid")
   const [servers, setServers] = useState<McpServer[]>([])
   const [testing, setTesting] = useState<string | null>(null)
-  const [testResults, setTestResults] = useState<Record<string, { status: string; tools: number }>>({})
+  const [testResults, setTestResults] = useState<
+    Record<string, { status: string; tools: number }>
+  >({})
   const [showAdd, setShowAdd] = useState(false)
   const [newName, setNewName] = useState("")
   const [newCommand, setNewCommand] = useState("")
@@ -45,7 +55,10 @@ export default function PluginsPage() {
 
   const loadServers = useCallback(() => {
     const mcp = getValue("mcp") as Record<string, unknown> | undefined
-    const serverMap = (mcp?.servers ?? {}) as Record<string, Record<string, unknown>>
+    const serverMap = (mcp?.servers ?? {}) as Record<
+      string,
+      Record<string, unknown>
+    >
     const list: McpServer[] = Object.entries(serverMap).map(([name, cfg]) => ({
       name,
       command: cfg.command as string | undefined,
@@ -103,18 +116,19 @@ export default function PluginsPage() {
 
   const handleToggle = (name: string) => {
     saveServers(
-      servers.map((s) =>
-        s.name === name ? { ...s, enabled: !s.enabled } : s
-      )
+      servers.map((s) => (s.name === name ? { ...s, enabled: !s.enabled } : s))
     )
   }
 
   const handleTest = async (name: string) => {
     setTesting(name)
     try {
-      const result = await invoke<{ status: string; tools_discovered: number }>("mcp_test_server", {
-        serverName: name,
-      })
+      const result = await invoke<{ status: string; tools_discovered: number }>(
+        "mcp_test_server",
+        {
+          serverName: name,
+        }
+      )
       setTestResults((prev) => ({
         ...prev,
         [name]: { status: result.status, tools: result.tools_discovered },
@@ -140,17 +154,35 @@ export default function PluginsPage() {
     )
   }, [filter, search, servers])
 
-  // Skills are not yet implemented; keep the slot so the sidebar count stays accurate.
   const skillsCount = 0
 
   const counts: Record<PluginFilter, number> = {
-    all: servers.length + skillsCount,
     mcp: servers.length,
     skill: skillsCount,
   }
 
-  const showMcp = filter === "all" || filter === "mcp"
-  const showSkill = filter === "all" || filter === "skill"
+  const showMcp = filter === "mcp"
+  const showSkill = filter === "skill"
+
+  const topBarActions = useMemo(
+    () => (
+      <>
+        <ViewToggle mode={viewMode} onChange={setViewMode} />
+        <div className="relative">
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="搜索插件..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="h-8 w-64 rounded-full border-none bg-muted/50 pl-8 text-xs focus-visible:ring-1"
+          />
+        </div>
+      </>
+    ),
+    [viewMode, search]
+  )
+
+  useTopBar({ title: "插件", actions: topBarActions })
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-background">
@@ -161,31 +193,6 @@ export default function PluginsPage() {
       />
 
       <div className="flex flex-1 flex-col overflow-hidden">
-        {/* Header */}
-        <header className="z-10 flex h-10 shrink-0 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="relative max-w-sm flex-1">
-            <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="搜索插件..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="h-8 border-none bg-muted/50 pl-8 text-xs focus-visible:ring-1"
-            />
-          </div>
-          {filter === "mcp" && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-7 gap-1 text-xs"
-              onClick={() => setShowAdd(true)}
-            >
-              <Plus className="h-3 w-3" />
-              添加 MCP
-            </Button>
-          )}
-        </header>
-
-        {/* Add form */}
         {showAdd && filter === "mcp" && (
           <div className="border-b bg-muted/30 p-4">
             <div className="grid max-w-lg gap-2">
@@ -230,26 +237,103 @@ export default function PluginsPage() {
           </div>
         )}
 
-        {/* Content */}
         <div className="flex-1 overflow-auto p-4">
           {showMcp && (
             <section className="mb-6">
-              {filter === "all" && (
-                <SectionHeader
-                  icon={<Puzzle className="h-3.5 w-3.5" />}
-                  title="MCPs"
-                  count={filteredServers.length}
-                />
-              )}
-
               {filteredServers.length === 0 && !showAdd ? (
                 <EmptyState
                   icon={<Puzzle className="h-12 w-12 opacity-20" />}
                   title="暂无 MCP"
                   hint='点击上方"添加 MCP"开始配置'
                 />
+              ) : viewMode === "grid" ? (
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {filteredServers.map((s) => {
+                    const result = testResults[s.name]
+                    return (
+                      <div
+                        key={s.name}
+                        className="flex flex-col gap-3 rounded-lg border bg-card p-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex min-w-0 flex-col gap-1">
+                            <span className="truncate text-sm font-medium">
+                              {s.name}
+                            </span>
+                            <span className="truncate text-xs text-muted-foreground">
+                              {s.command
+                                ? `${s.command} ${(s.args ?? []).join(" ")}`
+                                : (s.url ?? "未配置")}
+                            </span>
+                          </div>
+                          <Badge
+                            variant={s.enabled ? "default" : "secondary"}
+                            className="shrink-0 text-[10px]"
+                          >
+                            {s.enabled ? "启用" : "停用"}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          {result ? (
+                            <Badge
+                              variant={
+                                result.status === "connected"
+                                  ? "default"
+                                  : "destructive"
+                              }
+                              className="text-[10px]"
+                            >
+                              {result.status === "connected"
+                                ? `${result.tools} 个工具`
+                                : "连接失败"}
+                            </Badge>
+                          ) : (
+                            <span className="text-[10px] text-muted-foreground/60">
+                              未测试
+                            </span>
+                          )}
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => handleTest(s.name)}
+                              disabled={testing === s.name}
+                            >
+                              {testing === s.name ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <TestTube className="h-3.5 w-3.5" />
+                              )}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7"
+                              onClick={() => handleToggle(s.name)}
+                            >
+                              {s.enabled ? (
+                                <Power className="h-3.5 w-3.5" />
+                              ) : (
+                                <PowerOff className="h-3.5 w-3.5 text-muted-foreground" />
+                              )}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-7 w-7 text-destructive hover:text-destructive"
+                              onClick={() => handleRemove(s.name)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
               ) : (
-                <div className="grid gap-3">
+                <div className="grid gap-2">
                   {filteredServers.map((s) => {
                     const result = testResults[s.name]
                     return (
@@ -257,9 +341,11 @@ export default function PluginsPage() {
                         key={s.name}
                         className="flex items-center justify-between rounded-lg border bg-card p-3"
                       >
-                        <div className="flex flex-col gap-1">
+                        <div className="flex min-w-0 flex-col gap-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium">{s.name}</span>
+                            <span className="truncate text-sm font-medium">
+                              {s.name}
+                            </span>
                             <Badge
                               variant={s.enabled ? "default" : "secondary"}
                               className="text-[10px]"
@@ -281,13 +367,13 @@ export default function PluginsPage() {
                               </Badge>
                             )}
                           </div>
-                          <span className="text-xs text-muted-foreground">
+                          <span className="truncate text-xs text-muted-foreground">
                             {s.command
                               ? `${s.command} ${(s.args ?? []).join(" ")}`
-                              : s.url ?? "未配置"}
+                              : (s.url ?? "未配置")}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1">
+                        <div className="flex shrink-0 items-center gap-1">
                           <Button
                             variant="ghost"
                             size="icon"
@@ -332,13 +418,6 @@ export default function PluginsPage() {
 
           {showSkill && (
             <section>
-              {filter === "all" && (
-                <SectionHeader
-                  icon={<Sparkles className="h-3.5 w-3.5" />}
-                  title="Skills"
-                  count={skillsCount}
-                />
-              )}
               <EmptyState
                 icon={<Sparkles className="h-12 w-12 opacity-20" />}
                 title="暂无 Skill"
@@ -348,24 +427,6 @@ export default function PluginsPage() {
           )}
         </div>
       </div>
-    </div>
-  )
-}
-
-function SectionHeader({
-  icon,
-  title,
-  count,
-}: {
-  icon: ReactNode
-  title: string
-  count: number
-}) {
-  return (
-    <div className="mb-2 flex items-center gap-1.5 px-1">
-      <span className="text-muted-foreground/70">{icon}</span>
-      <h3 className="text-xs font-semibold text-foreground">{title}</h3>
-      <span className="text-[10px] text-muted-foreground/70">{count}</span>
     </div>
   )
 }

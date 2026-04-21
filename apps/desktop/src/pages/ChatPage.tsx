@@ -1,10 +1,12 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { History, Settings2 } from "lucide-react"
 
+import { useChatStore } from "@/stores/chatStore"
+import { useNavigationStore } from "@/stores/navigationStore"
+import { useTopBar } from "@/hooks/useTopBar"
+import { cn } from "@/lib/utils"
 import { ChatHistoryPanel } from "@/components/chat/ChatHistoryPanel"
 import { ChatLayout } from "@/components/chat/ChatLayout"
-import { useNavigationStore } from "@/stores/navigationStore"
-import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -56,36 +58,38 @@ function NavbarIconButton({
   )
 }
 
-function ChatTopBar({
-  onOpenHistory,
-}: {
-  onOpenHistory: () => void
-}) {
-  const { setCurrentPage } = useNavigationStore()
-
-  return (
-    <header className="z-10 flex h-10 shrink-0 items-center justify-end gap-1 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <NavbarIconButton
-        icon={History}
-        label="聊天历史"
-        onClick={onOpenHistory}
-      />
-      <NavbarIconButton
-        icon={Settings2}
-        label="设置"
-        onClick={() => setCurrentPage("settings")}
-      />
-    </header>
-  )
-}
-
 export default function ChatPage() {
   const [historyOpen, setHistoryOpen] = useState(false)
+  const { setCurrentPage } = useNavigationStore()
+  const currentSession = useChatStore((s) =>
+    s.sessions.find((x) => x.id === s.currentSessionId) ?? null
+  )
+
+  const topBarTitle = currentSession?.title ?? "新对话"
+
+  const topBarActions = useMemo(
+    () => (
+      <>
+        <NavbarIconButton
+          icon={History}
+          label="聊天历史"
+          onClick={() => setHistoryOpen(true)}
+        />
+        <NavbarIconButton
+          icon={Settings2}
+          label="设置"
+          onClick={() => setCurrentPage("settings")}
+        />
+      </>
+    ),
+    [setCurrentPage]
+  )
+
+  useTopBar({ title: topBarTitle, actions: topBarActions })
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-background text-foreground">
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <ChatTopBar onOpenHistory={() => setHistoryOpen(true)} />
         <div className="flex-1 overflow-hidden">
           <ChatLayout />
         </div>

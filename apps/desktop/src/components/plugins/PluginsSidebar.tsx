@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react"
-import { Grid, Server, Sparkles } from "lucide-react"
+import { Server, Sparkles } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { ScrollArea } from "@/components/ui/scroll-area"
 
-export type PluginFilter = "all" | "mcp" | "skill"
+export type PluginFilter = "mcp" | "skill"
 
 interface CategoryItem {
   id: PluginFilter
@@ -13,7 +13,6 @@ interface CategoryItem {
 }
 
 const categories: CategoryItem[] = [
-  { id: "all", label: "全部", icon: <Grid className="h-4 w-4" /> },
   { id: "mcp", label: "MCPs", icon: <Server className="h-4 w-4" /> },
   { id: "skill", label: "Skills", icon: <Sparkles className="h-4 w-4" /> },
 ]
