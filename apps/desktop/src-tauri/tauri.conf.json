@@ -21,9 +21,14 @@
         "resizable": true,
         "decorations": true,
         "transparent": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": { "x": 14, "y": 14 },
         "visible": true,
-        "height": 600,
-        "width": 800
+        "height": 720,
+        "width": 1100,
+        "minHeight": 560,
+        "minWidth": 880
       }
     ],
     "withGlobalTauri": false,
