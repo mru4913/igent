@@ -1,6 +1,6 @@
 # Igent
 
-> **有灵魂的 AI Agent** — Local-First 的 AI 伙伴，住在你的桌面上。
+> **有灵魂的 AI Agent: Your personal soul mate** — Local-First 的 AI 伙伴，住在你的桌面上。(idea 诞生于2026年初，openclaw之后)
 
 Igent 是一个 AI Agent 桌面伴侣：它不只是一个聊天窗口，而是一个有形象、有记忆、能主动做事的智能体。所有数据留在本地，能力由你掌控。
 
@@ -15,14 +15,14 @@ Igent 是一个 AI Agent 桌面伴侣：它不只是一个聊天窗口，而是�
 
 ## 当前能力
 
-| 模块 | 说明 |
-|------|------|
-| 🤖 Agent 运行时 | 流式对话、上下文压缩、会话历史与搜索、Token 用量统计 |
-| 🛠 工具系统 | 17+ 内置工具：shell、文件读写/搜索/补丁、web_search、web_extract、memory、todo、cronjob、delegate 等 |
-| 🔌 MCP | 标准 JSON-RPC 传输，可接入外部 MCP 服务器 |
-| ⏰ 定时任务 | Cron 调度器，支持创建/暂停/预览执行实例 |
-| 🧍 VRM 桌宠 | Three.js + VRM 渲染的 3D 形象，独立宠物窗口可拖拽常驻 |
-| 💬 页面 | Chat、Tasks（列表 + 日历）、Assets、Plugins、Settings、Avatar |
+| 模块            | 说明                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------------------- |
+| 🤖 Agent 运行时 | 流式对话、上下文压缩、会话历史与搜索、Token 用量统计                                                 |
+| 🛠 工具系统     | 17+ 内置工具：shell、文件读写/搜索/补丁、web_search、web_extract、memory、todo、cronjob、delegate 等 |
+| 🔌 MCP          | 标准 JSON-RPC 传输，可接入外部 MCP 服务器                                                            |
+| ⏰ 定时任务     | Cron 调度器，支持创建/暂停/预览执行实例                                                              |
+| 🧍 VRM 桌宠     | Three.js + VRM 渲染的 3D 形象，独立宠物窗口可拖拽常驻                                                |
+| 💬 页面         | Chat、Tasks（列表 + 日历）、Assets、Plugins、Settings、Avatar                                        |
 
 ## 技术栈
 
@@ -47,8 +47,6 @@ pnpm dev
 apps/desktop/          # Tauri 2 桌面应用
   src-tauri/           # Rust 后端：core / tools / mcp / cron / commands
   src/                 # React 前端：pages / components / stores
-documents/             # 设计文档（架构、路线图、VRM 形象规划等）
-experiments/           # 实验性代码
 ```
 
 ## 路线图
@@ -56,9 +54,6 @@ experiments/           # 实验性代码
 - [x] 自包含 Agent 内核（MCP、cron、工具系统）
 - [x] 桌面壳层与页面 UI（Chat / Tasks / Assets / Plugins / Settings）
 - [ ] VRM 桌宠打磨（动作、表情、语音）
-- [ ] 云同步与订阅（BYOK / freemium）
-
-详见 `documents/F1-roadmap.md` 与 `documents/F2-vrm-avatar-future-capabilities.md`。
 
 ## License
 
