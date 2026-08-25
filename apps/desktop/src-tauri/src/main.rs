@@ -160,6 +160,18 @@ fn main() {
             commands::cron_cmd::cron_occurrences_for_job,
             commands::mcp_cmd::mcp_list_servers,
             commands::mcp_cmd::mcp_test_server,
+            commands::avatar::avatar_list_models,
+            commands::avatar::avatar_set_active,
+            commands::avatar::avatar_import_models,
+            commands::avatar::avatar_delete_model,
+            commands::avatar::avatar_list_mods,
+            commands::avatar::avatar_install_mod,
+            commands::avatar::avatar_enable_mod,
+            commands::avatar::avatar_delete_mod,
+            commands::avatar::avatar_list_dances,
+            commands::avatar::avatar_pet_window_show,
+            commands::avatar::avatar_pet_window_hide,
+            commands::avatar::avatar_emit_emotion,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")

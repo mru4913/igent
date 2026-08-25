@@ -44,3 +44,21 @@ pub fn igent_cache_dir() -> Result<PathBuf, String> {
 pub fn igent_cron_dir() -> Result<PathBuf, String> {
     Ok(igent_home()?.join("cron"))
 }
+
+// ─── Avatar ─────────────────────────────────────────────────────
+
+pub fn igent_avatars_dir() -> Result<PathBuf, String> {
+    Ok(igent_home()?.join("avatars"))
+}
+
+pub fn igent_avatar_mods_dir() -> Result<PathBuf, String> {
+    Ok(igent_home()?.join("avatars").join("mods"))
+}
+
+pub fn igent_avatar_thumbs_dir() -> Result<PathBuf, String> {
+    Ok(igent_home()?.join("avatars").join("thumbnails"))
+}
+
+pub fn igent_avatar_blendshapes_dir() -> Result<PathBuf, String> {
+    Ok(igent_home()?.join("avatars").join("blendshapes"))
+}

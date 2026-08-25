@@ -1,6 +1,12 @@
 import { create } from "zustand"
 
-export type PageType = "chat" | "tasks" | "assets" | "plugins" | "settings"
+export type PageType =
+  | "chat"
+  | "avatar"
+  | "tasks"
+  | "assets"
+  | "plugins"
+  | "settings"
 
 interface NavigationState {
   currentPage: PageType

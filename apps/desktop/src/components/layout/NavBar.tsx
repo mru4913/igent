@@ -10,6 +10,7 @@ import {
   Settings,
   Sun,
   User,
+  UserRound,
 } from "lucide-react"
 import { useTheme } from "next-themes"
 
@@ -145,6 +146,11 @@ const mainNavItems: { page: PageType; icon: React.ReactNode; label: string }[] =
       page: "chat",
       icon: <MessageSquare className="h-4 w-4" />,
       label: "对话",
+    },
+    {
+      page: "avatar",
+      icon: <UserRound className="h-4 w-4" />,
+      label: "角色",
     },
     {
       page: "tasks",

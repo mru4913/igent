@@ -182,6 +182,67 @@ pub struct IgentConfig {
     pub agent: AgentSettings,
     #[serde(default)]
     pub mcp: McpSettings,
+    #[serde(default)]
+    pub avatar: AvatarSettings,
+}
+
+/// Avatar / VRM sub-configuration (`settings.json → avatar`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AvatarSettings {
+    /// ID of the active model in the avatars directory (`None` ⇒ builtin).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub active_model_id: Option<String>,
+    #[serde(default = "default_pet_auto_open")]
+    pub pet_auto_open: bool,
+    #[serde(default = "default_tracking_mode")]
+    pub tracking_mode: String,
+    #[serde(default = "default_chibi_preset")]
+    pub chibi_preset: String,
+    #[serde(default = "default_interaction_mode")]
+    pub interaction_mode: bool,
+    #[serde(default = "default_dance_safety_zone")]
+    pub dance_safety_zone: bool,
+    #[serde(default = "default_input_lock_policy")]
+    pub input_lock_policy: String,
+}
+
+impl Default for AvatarSettings {
+    fn default() -> Self {
+        AvatarSettings {
+            active_model_id: None,
+            pet_auto_open: default_pet_auto_open(),
+            tracking_mode: default_tracking_mode(),
+            chibi_preset: default_chibi_preset(),
+            interaction_mode: default_interaction_mode(),
+            dance_safety_zone: default_dance_safety_zone(),
+            input_lock_policy: default_input_lock_policy(),
+        }
+    }
+}
+
+fn default_pet_auto_open() -> bool {
+    false
+}
+
+fn default_tracking_mode() -> String {
+    "mouse".into()
+}
+
+fn default_chibi_preset() -> String {
+    "normal".into()
+}
+
+fn default_interaction_mode() -> bool {
+    false
+}
+
+fn default_dance_safety_zone() -> bool {
+    true
+}
+
+fn default_input_lock_policy() -> String {
+    "auto".into()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

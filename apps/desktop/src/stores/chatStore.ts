@@ -262,6 +262,8 @@ export const useChatStore = create<ChatState>()((set, get) => ({
           } else if (payload.status === "thinking") {
             set({ isLoading: true })
           }
+          // Avatar status/emotion routing lives in avatarStore，它已独立订
+          // 阅 agent-event，不在这里重复转发以免出现双倍触发。
           break
         }
 

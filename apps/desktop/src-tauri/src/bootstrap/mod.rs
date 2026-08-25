@@ -39,6 +39,10 @@ fn ensure_directories() -> Result<()> {
         igent_logs_dir().map_err(|e| IgentError::Bootstrap(e))?,
         igent_cache_dir().map_err(|e| IgentError::Bootstrap(e))?,
         igent_cron_dir().map_err(|e| IgentError::Bootstrap(e))?,
+        igent_avatars_dir().map_err(|e| IgentError::Bootstrap(e))?,
+        igent_avatar_mods_dir().map_err(|e| IgentError::Bootstrap(e))?,
+        igent_avatar_thumbs_dir().map_err(|e| IgentError::Bootstrap(e))?,
+        igent_avatar_blendshapes_dir().map_err(|e| IgentError::Bootstrap(e))?,
         memories.join("user"),
         memories.join("daily"),
     ];
